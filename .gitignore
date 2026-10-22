@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+comp5700-venv/
+
+# Secrets
+.env
+.env.*
+
+# OS and editor files
+.DS_Store
+.idea/
+.vscode/
