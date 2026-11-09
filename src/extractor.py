@@ -40,8 +40,14 @@ BATCH_CHAR_BUDGET = 300
 RAW_CHUNK_SIZE = 3500
 MAX_NEW_TOKENS = 220
 
+# Titles are not required to start with "Ensure". Recommendations such as
+# 2.1 and 2.9 use a different verb, then "(Automated)" or "(Manual)".
+# The title stops before another control number or a page header so a
+# section title cannot swallow the next recommendation.
 RECOMMENDATION_RE = re.compile(
-    r"(?P<id>\d+\.\d+(?:\.\d+)*)[ \t]+(?P<title>Ensure\b(?:(?!\((?:Automated|Manual)\)).){5,220})\((?:Automated|Manual)\)",
+    r"(?P<id>\d+\.\d+(?:\.\d+)*)[ \t]+"
+    r"(?P<title>(?:(?!\((?:Automated|Manual)\)|Page |\d+\.\d+|Profile Applicability).){5,220})"
+    r"\((?:Automated|Manual)\)",
     re.DOTALL,
 )
 ID_RE = re.compile(r"\d+\.\d+(?:\.\d+)*")
@@ -415,7 +421,12 @@ def build_document_batches(document_text):
 
 
 def extract_recommendations(document_text):
-    """Pull CIS 'Ensure ...' recommendations out of benchmark text."""
+    """Pull CIS recommendations out of benchmark text.
+
+    A recommendation is an identifier, a title, and an Automated or Manual
+    label, followed by Profile Applicability. The title does not have to
+    start with "Ensure".
+    """
     matches = []
     for match in RECOMMENDATION_RE.finditer(document_text):
         window = document_text[match.end(): match.end() + 250]

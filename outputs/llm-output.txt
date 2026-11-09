@@ -707,11 +707,11 @@ element1:
     - 9.9.9
 
 DOCUMENT:
+2.1 Run the Docker daemon as a non-root user, if possible
 2.2 Ensure network traffic is restricted between containers on the default bridge
 2.3 Ensure the logging level is set to 'info'
 2.4 Ensure Docker is allowed to make changes to iptables
 2.5 Ensure insecure registries are not used
-2.6 Ensure aufs storage driver is not used
 
 *Prompt Type*
 zero-shot
@@ -719,9 +719,9 @@ zero-shot
 *LLM Output*
 ```yaml
 element1:
-  name: Network Traffic Restriction
-  recommendation_identifiers:
-    - 9.9.9
+  name: Docker Daemon
+  requirements:
+    - 2.1
 ```
 
 *LLM Name*
@@ -749,11 +749,11 @@ element2:
 9.9.1 and 9.9.2 share an element because they are the same control for different paths. Do not copy 9.9.1, 9.9.2, or 9.9.3 unless they appear in the document.
 
 DOCUMENT:
+2.1 Run the Docker daemon as a non-root user, if possible
 2.2 Ensure network traffic is restricted between containers on the default bridge
 2.3 Ensure the logging level is set to 'info'
 2.4 Ensure Docker is allowed to make changes to iptables
 2.5 Ensure insecure registries are not used
-2.6 Ensure aufs storage driver is not used
 
 Return YAML only. Do not use Markdown.
 
@@ -763,14 +763,18 @@ few-shot
 *LLM Output*
 ```yaml
 element1:
-  name: Network container traffic restriction
+  name: Docker daemon access control
   requirements:
+    - 2.1
     - 2.2
     - 2.3
     - 2.4
     - 2.5
-    - 2.6
-    - 2.7
+
+element2:
+  name: Network container isolation
+  requirements:
+    - 2.2
 ```
 
 *LLM Name*
@@ -792,11 +796,11 @@ element1:
     - 9.9.9
 
 DOCUMENT:
+2.1 Run the Docker daemon as a non-root user, if possible
 2.2 Ensure network traffic is restricted between containers on the default bridge
 2.3 Ensure the logging level is set to 'info'
 2.4 Ensure Docker is allowed to make changes to iptables
 2.5 Ensure insecure registries are not used
-2.6 Ensure aufs storage driver is not used
 
 *Prompt Type*
 chain-of-thought
@@ -804,11 +808,10 @@ chain-of-thought
 *LLM Output*
 ```yaml
 element1:
-  name: Network Traffic Restrictions
+  name: Docker Daemon Configuration
   requirements:
-    - 9.9.9
+    - 2.1
 ```
-
 
 *LLM Name*
 google/gemma-3-1b-it
@@ -825,10 +828,11 @@ element1:
     - 9.9.9
 
 DOCUMENT:
+2.6 Ensure aufs storage driver is not used
 2.7 Ensure TLS authentication for Docker daemon is configured
 2.8 Ensure the default ulimit is configured appropriately
+2.9 Enable user namespace support
 2.10 Ensure the default cgroup usage has been confirmed
-2.11 Ensure base device size is not changed until needed
 
 *Prompt Type*
 zero-shot
@@ -836,9 +840,9 @@ zero-shot
 *LLM Output*
 ```yaml
 element1:
-  name: TLS authentication
-  recommendation_identifiers:
-    - 9.9.9
+  name: "uLimit"
+  requirements:
+    - 2.10
 ```
 
 *LLM Name*
@@ -866,10 +870,11 @@ element2:
 9.9.1 and 9.9.2 share an element because they are the same control for different paths. Do not copy 9.9.1, 9.9.2, or 9.9.3 unless they appear in the document.
 
 DOCUMENT:
+2.6 Ensure aufs storage driver is not used
 2.7 Ensure TLS authentication for Docker daemon is configured
 2.8 Ensure the default ulimit is configured appropriately
+2.9 Enable user namespace support
 2.10 Ensure the default cgroup usage has been confirmed
-2.11 Ensure base device size is not changed until needed
 
 Return YAML only. Do not use Markdown.
 
@@ -879,17 +884,17 @@ few-shot
 *LLM Output*
 ```yaml
 element1:
-  name: Docker TLS Authentication
+  name: aufs storage driver restriction
   requirements:
+    - 2.6
     - 2.7
     - 2.8
+    - 2.9
     - 2.10
-    - 2.11
-
 element2:
-  name: Default Ulimit Configuration
+  name: TLS authentication configuration
   requirements:
-    - 2.10
+    - 2.7
 ```
 
 *LLM Name*
@@ -911,10 +916,11 @@ element1:
     - 9.9.9
 
 DOCUMENT:
+2.6 Ensure aufs storage driver is not used
 2.7 Ensure TLS authentication for Docker daemon is configured
 2.8 Ensure the default ulimit is configured appropriately
+2.9 Enable user namespace support
 2.10 Ensure the default cgroup usage has been confirmed
-2.11 Ensure base device size is not changed until needed
 
 *Prompt Type*
 chain-of-thought
@@ -922,11 +928,10 @@ chain-of-thought
 *LLM Output*
 ```yaml
 element1:
-  name: TLS Authentication
+  name: Ulimit Configuration
   requirements:
     - 9.9.9
 ```
-
 
 *LLM Name*
 google/gemma-3-1b-it
@@ -943,11 +948,11 @@ element1:
     - 9.9.9
 
 DOCUMENT:
+2.11 Ensure base device size is not changed until needed
 2.12 Ensure that authorization for Docker client commands is enabled
 2.13 Ensure centralized and remote logging is configured
 2.14 Ensure containers are restricted from acquiring new privileges
 2.15 Ensure live restore is enabled
-2.16 Ensure Userland Proxy is Disabled
 
 *Prompt Type*
 zero-shot
@@ -955,8 +960,8 @@ zero-shot
 *LLM Output*
 ```yaml
 element1:
-  name: Authorization
-  recommendations:
+  name: Base device size
+  requirements:
     - 9.9.9
 ```
 
@@ -985,11 +990,11 @@ element2:
 9.9.1 and 9.9.2 share an element because they are the same control for different paths. Do not copy 9.9.1, 9.9.2, or 9.9.3 unless they appear in the document.
 
 DOCUMENT:
+2.11 Ensure base device size is not changed until needed
 2.12 Ensure that authorization for Docker client commands is enabled
 2.13 Ensure centralized and remote logging is configured
 2.14 Ensure containers are restricted from acquiring new privileges
 2.15 Ensure live restore is enabled
-2.16 Ensure Userland Proxy is Disabled
 
 Return YAML only. Do not use Markdown.
 
@@ -999,15 +1004,17 @@ few-shot
 *LLM Output*
 ```yaml
 element1:
-  name: Docker authorization
+  name: Base device size management
   requirements:
+    - 2.11
     - 2.12
     - 2.13
     - 2.14
     - 2.15
     - 2.16
+
 element2:
-  name: Centralized Logging
+  name: Docker client authorization
   requirements:
     - 2.13
 ```
@@ -1031,11 +1038,11 @@ element1:
     - 9.9.9
 
 DOCUMENT:
+2.11 Ensure base device size is not changed until needed
 2.12 Ensure that authorization for Docker client commands is enabled
 2.13 Ensure centralized and remote logging is configured
 2.14 Ensure containers are restricted from acquiring new privileges
 2.15 Ensure live restore is enabled
-2.16 Ensure Userland Proxy is Disabled
 
 *Prompt Type*
 chain-of-thought
@@ -1043,11 +1050,10 @@ chain-of-thought
 *LLM Output*
 ```yaml
 element1:
-  name: Authorization
+  name: Base Device Size
   requirements:
     - 9.9.9
 ```
-
 
 *LLM Name*
 google/gemma-3-1b-it
@@ -1064,10 +1070,10 @@ element1:
     - 9.9.9
 
 DOCUMENT:
+2.16 Ensure Userland Proxy is Disabled
 2.17 Ensure that a daemon-wide custom seccomp profile is applied if appropriate
 2.18 Ensure that experimental features are not implemented in production
 3.1 Ensure that the docker.service file ownership is set to root:root
-3.2 Ensure that docker.service file permissions are appropriately set
 
 *Prompt Type*
 zero-shot
@@ -1075,8 +1081,8 @@ zero-shot
 *LLM Output*
 ```yaml
 element1:
-  name: daemon-wide custom seccomp profile
-  recommendation_identifiers:
+  name: Userland Proxy
+  requirements:
     - 9.9.9
 ```
 
@@ -1105,10 +1111,10 @@ element2:
 9.9.1 and 9.9.2 share an element because they are the same control for different paths. Do not copy 9.9.1, 9.9.2, or 9.9.3 unless they appear in the document.
 
 DOCUMENT:
+2.16 Ensure Userland Proxy is Disabled
 2.17 Ensure that a daemon-wide custom seccomp profile is applied if appropriate
 2.18 Ensure that experimental features are not implemented in production
 3.1 Ensure that the docker.service file ownership is set to root:root
-3.2 Ensure that docker.service file permissions are appropriately set
 
 Return YAML only. Do not use Markdown.
 
@@ -1118,15 +1124,14 @@ few-shot
 *LLM Output*
 ```yaml
 element1:
-  name: Daemon-wide custom seccomp profile
+  name: Userland Proxy Disabling
   requirements:
+    - 2.16
     - 2.17
     - 2.18
     - 3.1
-element2:
-  name: Experimental feature avoidance
-  requirements: []
 ```
+
 
 *LLM Name*
 google/gemma-3-1b-it
@@ -1147,10 +1152,10 @@ element1:
     - 9.9.9
 
 DOCUMENT:
+2.16 Ensure Userland Proxy is Disabled
 2.17 Ensure that a daemon-wide custom seccomp profile is applied if appropriate
 2.18 Ensure that experimental features are not implemented in production
 3.1 Ensure that the docker.service file ownership is set to root:root
-3.2 Ensure that docker.service file permissions are appropriately set
 
 *Prompt Type*
 chain-of-thought
@@ -1158,18 +1163,37 @@ chain-of-thought
 *LLM Output*
 ```yaml
 element1:
-  name: Daemon-Wide Custom Seccomp Profile
+  name: Userland Proxy
   requirements:
     - 9.9.9
-element2:
-  name: Experimental Features
+```
+
+*LLM Name*
+google/gemma-3-1b-it
+
+*Prompt Used*
+Identify the key data elements in this security requirements document.
+
+A key data element has a short name and one or more recommendation identifiers from the document. Group identifiers only when they are the same control for different files or paths. Include every identifier in the document, and do not invent identifiers. 9.9.9 is only a format sample.
+
+Return YAML only. Do not use Markdown.
+element1:
+  name: Short name
   requirements:
     - 9.9.9
-element3:
-  name: Docker Service Ownership
-  requirements:
-    - 9.9.9
-element4:
+
+DOCUMENT:
+3.2 Ensure that docker.service file permissions are appropriately set
+3.3 Ensure that docker.socket file ownership is set to root:root
+3.4 Ensure that docker.socket file permissions are set to 644 or more restrictive
+3.5 Ensure that the /etc/docker directory ownership is set to root:root
+
+*Prompt Type*
+zero-shot
+
+*LLM Output*
+```yaml
+element1:
   name: Docker Service Permissions
   requirements:
     - 9.9.9
@@ -1179,36 +1203,6 @@ element4:
 google/gemma-3-1b-it
 
 *Prompt Used*
-Identify the key data elements in this security requirements document.
-
-A key data element has a short name and one or more recommendation identifiers from the document. Group identifiers only when they are the same control for different files or paths. Include every identifier in the document, and do not invent identifiers. 9.9.9 is only a format sample.
-
-Return YAML only. Do not use Markdown.
-element1:
-  name: Short name
-  requirements:
-    - 9.9.9
-
-DOCUMENT:
-3.3 Ensure that docker.socket file ownership is set to root:root
-3.4 Ensure that docker.socket file permissions are set to 644 or more restrictive
-3.5 Ensure that the /etc/docker directory ownership is set to root:root
-
-*Prompt Type*
-zero-shot
-
-*LLM Output*
-```yaml
-element1:
-  name: Docker Socket Ownership
-  recommendations:
-    - 3.4
-```
-
-*LLM Name*
-google/gemma-3-1b-it
-
-*Prompt Used*
 Identify the key data elements in a security requirements document. Follow the example.
 
 Example 1:
@@ -1230,6 +1224,7 @@ element2:
 9.9.1 and 9.9.2 share an element because they are the same control for different paths. Do not copy 9.9.1, 9.9.2, or 9.9.3 unless they appear in the document.
 
 DOCUMENT:
+3.2 Ensure that docker.service file permissions are appropriately set
 3.3 Ensure that docker.socket file ownership is set to root:root
 3.4 Ensure that docker.socket file permissions are set to 644 or more restrictive
 3.5 Ensure that the /etc/docker directory ownership is set to root:root
@@ -1242,8 +1237,9 @@ few-shot
 *LLM Output*
 ```yaml
 element1:
-  name: Docker socket ownership
+  name: Docker service permissions
   requirements:
+    - 3.2
     - 3.3
     - 3.4
     - 3.5
@@ -1273,6 +1269,7 @@ element1:
     - 9.9.9
 
 DOCUMENT:
+3.2 Ensure that docker.service file permissions are appropriately set
 3.3 Ensure that docker.socket file ownership is set to root:root
 3.4 Ensure that docker.socket file permissions are set to 644 or more restrictive
 3.5 Ensure that the /etc/docker directory ownership is set to root:root
@@ -1283,7 +1280,7 @@ chain-of-thought
 *LLM Output*
 ```yaml
 element1:
-  name: Docker Socket Ownership
+  name: Docker Service Permissions
   requirements:
     - 9.9.9
 ```
@@ -4458,11 +4455,11 @@ element1:
     - 9.9.9
 
 DOCUMENT:
+2.1 Run the Docker daemon as a non-root user, if possible
 2.2 Ensure network traffic is restricted between containers on the default bridge
 2.3 Ensure the logging level is set to 'info'
 2.4 Ensure Docker is allowed to make changes to iptables
 2.5 Ensure insecure registries are not used
-2.6 Ensure aufs storage driver is not used
 
 *Prompt Type*
 zero-shot
@@ -4470,9 +4467,9 @@ zero-shot
 *LLM Output*
 ```yaml
 element1:
-  name: Network Traffic Restriction
-  recommendation_identifiers:
-    - 9.9.9
+  name: Docker Daemon
+  requirements:
+    - 2.1
 ```
 
 *LLM Name*
@@ -4500,11 +4497,11 @@ element2:
 9.9.1 and 9.9.2 share an element because they are the same control for different paths. Do not copy 9.9.1, 9.9.2, or 9.9.3 unless they appear in the document.
 
 DOCUMENT:
+2.1 Run the Docker daemon as a non-root user, if possible
 2.2 Ensure network traffic is restricted between containers on the default bridge
 2.3 Ensure the logging level is set to 'info'
 2.4 Ensure Docker is allowed to make changes to iptables
 2.5 Ensure insecure registries are not used
-2.6 Ensure aufs storage driver is not used
 
 Return YAML only. Do not use Markdown.
 
@@ -4514,14 +4511,18 @@ few-shot
 *LLM Output*
 ```yaml
 element1:
-  name: Network container traffic restriction
+  name: Docker daemon access control
   requirements:
+    - 2.1
     - 2.2
     - 2.3
     - 2.4
     - 2.5
-    - 2.6
-    - 2.7
+
+element2:
+  name: Network container isolation
+  requirements:
+    - 2.2
 ```
 
 *LLM Name*
@@ -4543,11 +4544,11 @@ element1:
     - 9.9.9
 
 DOCUMENT:
+2.1 Run the Docker daemon as a non-root user, if possible
 2.2 Ensure network traffic is restricted between containers on the default bridge
 2.3 Ensure the logging level is set to 'info'
 2.4 Ensure Docker is allowed to make changes to iptables
 2.5 Ensure insecure registries are not used
-2.6 Ensure aufs storage driver is not used
 
 *Prompt Type*
 chain-of-thought
@@ -4555,11 +4556,10 @@ chain-of-thought
 *LLM Output*
 ```yaml
 element1:
-  name: Network Traffic Restrictions
+  name: Docker Daemon Configuration
   requirements:
-    - 9.9.9
+    - 2.1
 ```
-
 
 *LLM Name*
 google/gemma-3-1b-it
@@ -4576,10 +4576,11 @@ element1:
     - 9.9.9
 
 DOCUMENT:
+2.6 Ensure aufs storage driver is not used
 2.7 Ensure TLS authentication for Docker daemon is configured
 2.8 Ensure the default ulimit is configured appropriately
+2.9 Enable user namespace support
 2.10 Ensure the default cgroup usage has been confirmed
-2.11 Ensure base device size is not changed until needed
 
 *Prompt Type*
 zero-shot
@@ -4587,9 +4588,9 @@ zero-shot
 *LLM Output*
 ```yaml
 element1:
-  name: TLS authentication
-  recommendation_identifiers:
-    - 9.9.9
+  name: "uLimit"
+  requirements:
+    - 2.10
 ```
 
 *LLM Name*
@@ -4617,10 +4618,11 @@ element2:
 9.9.1 and 9.9.2 share an element because they are the same control for different paths. Do not copy 9.9.1, 9.9.2, or 9.9.3 unless they appear in the document.
 
 DOCUMENT:
+2.6 Ensure aufs storage driver is not used
 2.7 Ensure TLS authentication for Docker daemon is configured
 2.8 Ensure the default ulimit is configured appropriately
+2.9 Enable user namespace support
 2.10 Ensure the default cgroup usage has been confirmed
-2.11 Ensure base device size is not changed until needed
 
 Return YAML only. Do not use Markdown.
 
@@ -4630,17 +4632,17 @@ few-shot
 *LLM Output*
 ```yaml
 element1:
-  name: Docker TLS Authentication
+  name: aufs storage driver restriction
   requirements:
+    - 2.6
     - 2.7
     - 2.8
+    - 2.9
     - 2.10
-    - 2.11
-
 element2:
-  name: Default Ulimit Configuration
+  name: TLS authentication configuration
   requirements:
-    - 2.10
+    - 2.7
 ```
 
 *LLM Name*
@@ -4662,10 +4664,11 @@ element1:
     - 9.9.9
 
 DOCUMENT:
+2.6 Ensure aufs storage driver is not used
 2.7 Ensure TLS authentication for Docker daemon is configured
 2.8 Ensure the default ulimit is configured appropriately
+2.9 Enable user namespace support
 2.10 Ensure the default cgroup usage has been confirmed
-2.11 Ensure base device size is not changed until needed
 
 *Prompt Type*
 chain-of-thought
@@ -4673,11 +4676,10 @@ chain-of-thought
 *LLM Output*
 ```yaml
 element1:
-  name: TLS Authentication
+  name: Ulimit Configuration
   requirements:
     - 9.9.9
 ```
-
 
 *LLM Name*
 google/gemma-3-1b-it
@@ -4694,11 +4696,11 @@ element1:
     - 9.9.9
 
 DOCUMENT:
+2.11 Ensure base device size is not changed until needed
 2.12 Ensure that authorization for Docker client commands is enabled
 2.13 Ensure centralized and remote logging is configured
 2.14 Ensure containers are restricted from acquiring new privileges
 2.15 Ensure live restore is enabled
-2.16 Ensure Userland Proxy is Disabled
 
 *Prompt Type*
 zero-shot
@@ -4706,8 +4708,8 @@ zero-shot
 *LLM Output*
 ```yaml
 element1:
-  name: Authorization
-  recommendations:
+  name: Base device size
+  requirements:
     - 9.9.9
 ```
 
@@ -4736,11 +4738,11 @@ element2:
 9.9.1 and 9.9.2 share an element because they are the same control for different paths. Do not copy 9.9.1, 9.9.2, or 9.9.3 unless they appear in the document.
 
 DOCUMENT:
+2.11 Ensure base device size is not changed until needed
 2.12 Ensure that authorization for Docker client commands is enabled
 2.13 Ensure centralized and remote logging is configured
 2.14 Ensure containers are restricted from acquiring new privileges
 2.15 Ensure live restore is enabled
-2.16 Ensure Userland Proxy is Disabled
 
 Return YAML only. Do not use Markdown.
 
@@ -4750,15 +4752,17 @@ few-shot
 *LLM Output*
 ```yaml
 element1:
-  name: Docker authorization
+  name: Base device size management
   requirements:
+    - 2.11
     - 2.12
     - 2.13
     - 2.14
     - 2.15
     - 2.16
+
 element2:
-  name: Centralized Logging
+  name: Docker client authorization
   requirements:
     - 2.13
 ```
@@ -4782,11 +4786,11 @@ element1:
     - 9.9.9
 
 DOCUMENT:
+2.11 Ensure base device size is not changed until needed
 2.12 Ensure that authorization for Docker client commands is enabled
 2.13 Ensure centralized and remote logging is configured
 2.14 Ensure containers are restricted from acquiring new privileges
 2.15 Ensure live restore is enabled
-2.16 Ensure Userland Proxy is Disabled
 
 *Prompt Type*
 chain-of-thought
@@ -4794,11 +4798,10 @@ chain-of-thought
 *LLM Output*
 ```yaml
 element1:
-  name: Authorization
+  name: Base Device Size
   requirements:
     - 9.9.9
 ```
-
 
 *LLM Name*
 google/gemma-3-1b-it
@@ -4815,10 +4818,10 @@ element1:
     - 9.9.9
 
 DOCUMENT:
+2.16 Ensure Userland Proxy is Disabled
 2.17 Ensure that a daemon-wide custom seccomp profile is applied if appropriate
 2.18 Ensure that experimental features are not implemented in production
 3.1 Ensure that the docker.service file ownership is set to root:root
-3.2 Ensure that docker.service file permissions are appropriately set
 
 *Prompt Type*
 zero-shot
@@ -4826,8 +4829,8 @@ zero-shot
 *LLM Output*
 ```yaml
 element1:
-  name: daemon-wide custom seccomp profile
-  recommendation_identifiers:
+  name: Userland Proxy
+  requirements:
     - 9.9.9
 ```
 
@@ -4856,10 +4859,10 @@ element2:
 9.9.1 and 9.9.2 share an element because they are the same control for different paths. Do not copy 9.9.1, 9.9.2, or 9.9.3 unless they appear in the document.
 
 DOCUMENT:
+2.16 Ensure Userland Proxy is Disabled
 2.17 Ensure that a daemon-wide custom seccomp profile is applied if appropriate
 2.18 Ensure that experimental features are not implemented in production
 3.1 Ensure that the docker.service file ownership is set to root:root
-3.2 Ensure that docker.service file permissions are appropriately set
 
 Return YAML only. Do not use Markdown.
 
@@ -4869,15 +4872,14 @@ few-shot
 *LLM Output*
 ```yaml
 element1:
-  name: Daemon-wide custom seccomp profile
+  name: Userland Proxy Disabling
   requirements:
+    - 2.16
     - 2.17
     - 2.18
     - 3.1
-element2:
-  name: Experimental feature avoidance
-  requirements: []
 ```
+
 
 *LLM Name*
 google/gemma-3-1b-it
@@ -4898,10 +4900,10 @@ element1:
     - 9.9.9
 
 DOCUMENT:
+2.16 Ensure Userland Proxy is Disabled
 2.17 Ensure that a daemon-wide custom seccomp profile is applied if appropriate
 2.18 Ensure that experimental features are not implemented in production
 3.1 Ensure that the docker.service file ownership is set to root:root
-3.2 Ensure that docker.service file permissions are appropriately set
 
 *Prompt Type*
 chain-of-thought
@@ -4909,18 +4911,37 @@ chain-of-thought
 *LLM Output*
 ```yaml
 element1:
-  name: Daemon-Wide Custom Seccomp Profile
+  name: Userland Proxy
   requirements:
     - 9.9.9
-element2:
-  name: Experimental Features
+```
+
+*LLM Name*
+google/gemma-3-1b-it
+
+*Prompt Used*
+Identify the key data elements in this security requirements document.
+
+A key data element has a short name and one or more recommendation identifiers from the document. Group identifiers only when they are the same control for different files or paths. Include every identifier in the document, and do not invent identifiers. 9.9.9 is only a format sample.
+
+Return YAML only. Do not use Markdown.
+element1:
+  name: Short name
   requirements:
     - 9.9.9
-element3:
-  name: Docker Service Ownership
-  requirements:
-    - 9.9.9
-element4:
+
+DOCUMENT:
+3.2 Ensure that docker.service file permissions are appropriately set
+3.3 Ensure that docker.socket file ownership is set to root:root
+3.4 Ensure that docker.socket file permissions are set to 644 or more restrictive
+3.5 Ensure that the /etc/docker directory ownership is set to root:root
+
+*Prompt Type*
+zero-shot
+
+*LLM Output*
+```yaml
+element1:
   name: Docker Service Permissions
   requirements:
     - 9.9.9
@@ -4930,36 +4951,6 @@ element4:
 google/gemma-3-1b-it
 
 *Prompt Used*
-Identify the key data elements in this security requirements document.
-
-A key data element has a short name and one or more recommendation identifiers from the document. Group identifiers only when they are the same control for different files or paths. Include every identifier in the document, and do not invent identifiers. 9.9.9 is only a format sample.
-
-Return YAML only. Do not use Markdown.
-element1:
-  name: Short name
-  requirements:
-    - 9.9.9
-
-DOCUMENT:
-3.3 Ensure that docker.socket file ownership is set to root:root
-3.4 Ensure that docker.socket file permissions are set to 644 or more restrictive
-3.5 Ensure that the /etc/docker directory ownership is set to root:root
-
-*Prompt Type*
-zero-shot
-
-*LLM Output*
-```yaml
-element1:
-  name: Docker Socket Ownership
-  recommendations:
-    - 3.4
-```
-
-*LLM Name*
-google/gemma-3-1b-it
-
-*Prompt Used*
 Identify the key data elements in a security requirements document. Follow the example.
 
 Example 1:
@@ -4981,6 +4972,7 @@ element2:
 9.9.1 and 9.9.2 share an element because they are the same control for different paths. Do not copy 9.9.1, 9.9.2, or 9.9.3 unless they appear in the document.
 
 DOCUMENT:
+3.2 Ensure that docker.service file permissions are appropriately set
 3.3 Ensure that docker.socket file ownership is set to root:root
 3.4 Ensure that docker.socket file permissions are set to 644 or more restrictive
 3.5 Ensure that the /etc/docker directory ownership is set to root:root
@@ -4993,8 +4985,9 @@ few-shot
 *LLM Output*
 ```yaml
 element1:
-  name: Docker socket ownership
+  name: Docker service permissions
   requirements:
+    - 3.2
     - 3.3
     - 3.4
     - 3.5
@@ -5024,6 +5017,7 @@ element1:
     - 9.9.9
 
 DOCUMENT:
+3.2 Ensure that docker.service file permissions are appropriately set
 3.3 Ensure that docker.socket file ownership is set to root:root
 3.4 Ensure that docker.socket file permissions are set to 644 or more restrictive
 3.5 Ensure that the /etc/docker directory ownership is set to root:root
@@ -5034,7 +5028,7 @@ chain-of-thought
 *LLM Output*
 ```yaml
 element1:
-  name: Docker Socket Ownership
+  name: Docker Service Permissions
   requirements:
     - 9.9.9
 ```
