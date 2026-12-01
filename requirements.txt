@@ -4,3 +4,7 @@ pytest==8.4.2
 PyYAML==6.0.3
 torch==2.8.0
 transformers==4.57.6
+
+# Task 3 uses pandas to organize and export Hadolint scan results.
+pandas==2.2.3
+PyInstaller==6.16.0

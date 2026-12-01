@@ -19,3 +19,13 @@ comp5700-venv/
 .DS_Store
 .idea/
 .vscode/
+
+# Local PyInstaller outputs and large scan inputs
+build/
+dist/
+*.spec
+hadolint.exe
+dockerfiles.zip
+outputs/runs/
+outputs/*checkpoint.sqlite3
+outputs/hadolint_failures.csv
