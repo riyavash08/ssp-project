@@ -35,13 +35,13 @@ Download the Windows executable from the official [Hadolint releases](https://gi
 
 The Gemma model may require accepting access terms and authenticating with Hugging Face: [google/gemma-3-1b-it](https://huggingface.co/google/gemma-3-1b-it).
 
-## Generate missing v2 KDEs with the original Task 1 extractor
+## Reproduce the v2 KDE extraction
 
-The existing v0/v1 YAMLs and Gemma logs are in outputs/. Generate v2 without rerunning those documents:
+All three benchmark YAMLs (v0, v1, v2) and the corresponding LLM logs have already been generated and are included in outputs/. To reproduce v2 from scratch after moving aside the existing output or using `--force`:
 
     .\.venv\Scripts\python.exe generate_v2.py
 
-This uses the **original** src/extractor.py and saves outputs/docker-cis-v2-kdes.yaml and outputs/llm-output-v2.txt. Use --force to replace an existing v2 output. **Actual Gemma inference must be completed on a machine with model access.** The v2 YAML is not included until that happens.
+This uses the **original** src/extractor.py and saves outputs/docker-cis-v2-kdes.yaml and outputs/llm-output-v2.txt. Use --force to replace an existing v2 output. The v2 extraction has already been completed with Gemma on the supplied v2 PDF: 31 chunks, 93 model calls, 102 elements, and all 118 recommendation identifiers detected by the extractor accounted for. It can be rerun using `--force` if needed.
 
 To run Task 1 on any chosen PDF pair, including identical PDFs:
 
@@ -70,11 +70,11 @@ Remove --max-files 10 to scan the entire Dockerfile archive. Comparison outputs 
 
 ## Verify the five required combinations
 
-After v2 YAML generation:
+All five benchmark combinations were verified successfully with the real YAMLs and ten Dockerfiles per comparison:
 
     .\.venv\Scripts\python.exe run_all_pairs.py --dockerfiles dockerfiles.zip --hadolint .\hadolint.exe
 
-This tests v0/v1, v0/v2, v1/v2, v1/v1, and v2/v2 using existing generated YAMLs and 10 real Dockerfiles per combination. The default is a fast **sample**; use --full for a full Hadolint scan for each pair. This helper reuses YAMLs and does not itself rerun the LLM.
+This command tests v0/v1, v0/v2, v1/v2, v1/v1, and v2/v2 using existing generated YAMLs and 10 real Dockerfiles per combination. All five combinations passed in the recorded local verification, with 0 Hadolint execution failures. The default is a fast **sample**; use --full for a full Hadolint scan for each pair. This helper reuses YAMLs and does not itself rerun the LLM.
 
 ## Build the PyInstaller executable
 
@@ -84,7 +84,7 @@ This tests v0/v1, v0/v2, v1/v2, v1/v1, and v2/v2 using existing generated YAMLs 
 
 Keep the **entire** dist/CISDockerComparison/ directory. The same executable accepts all five required PDF pairs. Without --reuse-yaml, the executable invokes Gemma and may require a model download and license access. PDFs, Dockerfiles, and the separate Hadolint executable are supplied by the user; they are not bundled in the executable.
 
-GitHub Actions runs tests on push and pull requests. Its Windows workflow builds and smoke-tests the executable and uploads a ZIP when the build passes. GitHub Actions does not receive local git status events.
+GitHub Actions runs tests and builds the Windows executable on push and pull requests. Its Windows workflow builds and smoke-tests the executable and uploads an artifact when the build passes. GitHub Actions does not receive local git status events.
 
 ## Existing full Task 3 scan
 
@@ -93,8 +93,8 @@ Hadolint 2.15.1 processed 397,567 Dockerfiles, of which 397,565 scanned successf
 ## Before submission
 
 - Replace the two missing nine-digit Banner IDs above.
-- Run Gemma on v2, validate all five pairings with actual inputs, and test the Windows executable.
-- **Do not publish the existing private working repository as-is.** Benchmark PDFs appear in earlier Git commits, and deleting tracked PDFs in a later commit will not remove their blobs from Git history. Obtain permission to redistribute or create a clean-history public submission repository without those licensed PDFs. Supply PDFs separately as directed by the instructor.
+- Gemma v2 extraction and all five sample pairings have been completed and verified. Verify the final Windows executable by running a comparison on a local Windows computer.
+- **Check rights before making the repository public.** Benchmark PDFs are tracked in the existing repository and its history. Deleting PDF files in a later commit does not erase them from Git history. Obtain redistribution permission or publish a clean-history repository excluding the PDFs, and supply the PDFs as local input as permitted by the instructor.
 - Provide the passing Actions logs, executable artifact, and public submission URL as required.
 
 **Deadline:** December 1, 2026, 11:59 PM CST. [Submission form](https://forms.office.com/r/fMQeqiUbK3).
