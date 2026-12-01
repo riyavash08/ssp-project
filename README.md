@@ -81,10 +81,11 @@ This command tests v0/v1, v0/v2, v1/v2, v1/v1, and v2/v2 using existing generate
     .\build_windows.ps1
     .\dist\CISDockerComparison\CISDockerComparison.exe --help
     .\dist\CISDockerComparison\CISDockerComparison.exe inputs/docker-cis-v0.pdf inputs/docker-cis-v1.pdf --dockerfiles dockerfiles.zip --hadolint .\hadolint.exe --max-files 10 --reuse-yaml outputs/docker-cis-v0-kdes.yaml outputs/docker-cis-v1-kdes.yaml
+    .\verify_executable.ps1
 
 Keep the **entire** dist/CISDockerComparison/ directory. The same executable accepts all five required PDF pairs. Without --reuse-yaml, the executable invokes Gemma and may require a model download and license access. PDFs, Dockerfiles, and the separate Hadolint executable are supplied by the user; they are not bundled in the executable.
 
-GitHub Actions runs tests and builds the Windows executable on push and pull requests. Its Windows workflow builds and smoke-tests the executable and uploads an artifact when the build passes. GitHub Actions does not receive local git status events.
+GitHub Actions runs tests and builds the Windows executable on push and pull requests. The Windows workflow smoke-tests the executable, downloads Hadolint, runs the packaged executable against all five supported PDF pairings with a sample Dockerfile and the already extracted YAMLs, then uploads the executable artifact when the checks pass. `verify_executable.ps1` performs the same checks locally, using up to 10 Dockerfiles from Downloads/dockerfiles.zip when present (or a generated sample Dockerfile otherwise). The script automatically downloads Hadolint 2.15.1 if it is not already in the project root. GitHub Actions does not receive local `git status` events.
 
 ## Existing full Task 3 scan
 
@@ -93,7 +94,7 @@ Hadolint 2.15.1 processed 397,567 Dockerfiles, of which 397,565 scanned successf
 ## Before submission
 
 - Replace the two missing nine-digit Banner IDs above.
-- Gemma v2 extraction and all five sample pairings have been completed and verified. Verify the final Windows executable by running a comparison on a local Windows computer.
+- Gemma v2 extraction and all five sample pairings have been completed and verified using the source program. The Windows build now executes all five pairings as part of its automated check; confirm its successful GitHub Actions run and artifact before submitting.
 - **Check rights before making the repository public.** Benchmark PDFs are tracked in the existing repository and its history. Deleting PDF files in a later commit does not erase them from Git history. Obtain redistribution permission or publish a clean-history repository excluding the PDFs, and supply the PDFs as local input as permitted by the instructor.
 - Provide the passing Actions logs, executable artifact, and public submission URL as required.
 

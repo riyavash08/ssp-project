@@ -17,6 +17,9 @@ jobs:
       - name: Build and smoke-test PyInstaller executable
         shell: pwsh
         run: .\build_windows.ps1
+      - name: Test executable against all five PDF combinations
+        shell: pwsh
+        run: .\verify_executable.ps1
       - uses: actions/upload-artifact@v4
         with:
           name: CISDockerComparison-Windows
