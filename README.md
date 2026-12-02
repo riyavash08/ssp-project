@@ -1,101 +1,106 @@
-# CIS Docker Benchmark Comparison Project
+# CIS Docker Benchmark Comparison
 
-COMP 5700, Fall 2026
+COMP 5700 | Fall 2026
 
-Compare CIS Docker Benchmark versions by extracting key data elements (KDEs) with Gemma 3 1B, comparing KDE names and requirements, mapping differences to Hadolint rules, and scanning the supplied Dockerfiles.
+Compares CIS Docker Benchmark versions, identifies changes in security requirements using **Gemma 3 1B**, and scans Dockerfiles using **Hadolint**.
 
 ## Team
 
 | Name | Banner ID | Auburn email |
-|---|---|---|
+| --- | --- | --- |
 | Nathan Evans | 904239420 | nee0010@auburn.edu |
-| Fabiya Mustari | **ADD NINE-DIGIT BANNER ID** | sfm0024@auburn.edu |
-| Riya Vashisht | **ADD NINE-DIGIT BANNER ID** | rzv0028@auburn.edu |
+| Fabiya Mustari | 904179224 | sfm0024@auburn.edu |
+| Riya Vashisht | 904286065 | rzv0028@auburn.edu |
 
-**Task 1 LLM:** google/gemma-3-1b-it (instruction-tuned Gemma 3 1B).
+**LLM:** [`google/gemma-3-1b-it`](https://huggingface.co/google/gemma-3-1b-it)
 
-## Project organization
+## Project files
 
-| Task | Code | Tests and deliverables |
-|---|---|---|
-| Task 1, Extractor | src/extractor.py, run_task1.py | tests/test_extractor.py, PROMPT.md, outputs/*-kdes.yaml, outputs/llm-output.txt |
-| Task 2, Comparator | src/comparator.py, run_task2.py | tests/test_comparator.py, outputs/element_name_differences.txt, outputs/element_requirement_differences.txt |
-| Task 3, Executor | src/executor.py, run_task3.py | tests/test_executor.py, outputs/hadolint_rules.txt, outputs/hadolint_results.csv |
-| Integration and packaging | run_project.py, generate_v2.py, run_all_pairs.py, build_windows.ps1 | tests/test_integration.py, tests/test_final_helpers.py, .github/workflows/ |
+| Task | Code | Tests / results |
+| --- | --- | --- |
+| **1. Extractor** | `src/extractor.py`, `run_task1.py` | `tests/test_extractor.py`, `PROMPT.md`, `outputs/docker-cis-v*-kdes.yaml`, `outputs/llm-output*.txt` |
+| **2. Comparator** | `src/comparator.py`, `run_task2.py` | `tests/test_comparator.py`, `outputs/element_*_differences.txt` |
+| **3. Executor** | `src/executor.py`, `run_task3.py` | `tests/test_executor.py`, `outputs/hadolint_rules.txt`, `outputs/hadolint_results.csv` |
+| **4. Integration / CI** | `run_project.py`, `run_all_pairs.py`, `generate_v2.py`, `build_windows.ps1`, `verify_executable.ps1` | `tests/test_integration.py`, `tests/test_final_helpers.py`, `.github/workflows/` |
 
-## Install on Windows
+## Setup (Windows)
 
-Use 64-bit Python 3.11. From the repository folder:
+Requires **Python 3.11**, [Hadolint](https://github.com/hadolint/hadolint/releases), and the instructor-supplied `dockerfiles.zip`. Place `hadolint.exe` and `dockerfiles.zip` in the project root. The three benchmark PDFs belong in `inputs/`.
 
-    py -3.11 -m venv .venv
-    .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-    .\.venv\Scripts\python.exe -m pytest -v
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pytest -v
+```
 
-Download the Windows executable from the official [Hadolint releases](https://github.com/hadolint/hadolint/releases), rename it hadolint.exe, and place it in the repository folder. Put the instructor-supplied dockerfiles.zip beside it. Keep those files out of Git. PDFs are expected under inputs/ locally.
+All **30 automated tests pass**. The tests do not require downloading Gemma.
 
-The Gemma model may require accepting access terms and authenticating with Hugging Face: [google/gemma-3-1b-it](https://huggingface.co/google/gemma-3-1b-it).
+For new LLM extraction, accept the [Gemma license](https://huggingface.co/google/gemma-3-1b-it) and sign in using `hf auth login`. The repository already contains previously generated YAMLs and LLM logs.
 
-## Reproduce the v2 KDE extraction
+## Run the project
 
-All three benchmark YAMLs (v0, v1, v2) and the corresponding LLM logs have already been generated and are included in outputs/. To reproduce v2 from scratch after moving aside the existing output or using `--force`:
+To compare all five required pairs with existing YAMLs and a sample of **10 Dockerfiles per pair**:
 
-    .\.venv\Scripts\python.exe generate_v2.py
+```powershell
+.\.venv\Scripts\python.exe run_all_pairs.py --dockerfiles dockerfiles.zip --hadolint .\hadolint.exe
+```
 
-This uses the **original** src/extractor.py and saves outputs/docker-cis-v2-kdes.yaml and outputs/llm-output-v2.txt. Use --force to replace an existing v2 output. The v2 extraction has already been completed with Gemma on the supplied v2 PDF: 31 chunks, 93 model calls, 102 elements, and all 118 recommendation identifiers detected by the extractor accounted for. It can be rerun using `--force` if needed.
+Supported pairs: **v0/v1**, **v0/v2**, **v1/v2**, **v1/v1**, and **v2/v2**. Results are saved under `outputs/runs/`. Add `--full` to this command to scan the entire archive for each pair instead of a sample.
 
-To run Task 1 on any chosen PDF pair, including identical PDFs:
+To run a single pair with existing Gemma results:
 
-    .\.venv\Scripts\python.exe run_task1.py docker-cis-v1.pdf docker-cis-v1.pdf
+```powershell
+.\.venv\Scripts\python.exe run_project.py inputs/docker-cis-v0.pdf inputs/docker-cis-v1.pdf --dockerfiles dockerfiles.zip --hadolint .\hadolint.exe --max-files 10 --reuse-yaml outputs/docker-cis-v0-kdes.yaml outputs/docker-cis-v1-kdes.yaml
+```
 
-For a repeated input, the two generated YAML files have separate -1 and -2 suffixes.
+Remove `--reuse-yaml` and its two file paths to run fresh Gemma extraction. Remove `--max-files 10` to scan the whole Dockerfile archive. You can also run the tasks separately with `run_task1.py`, `run_task2.py`, and `run_task3.py`. To regenerate the v2 YAML, run `python generate_v2.py --force` using the virtual environment.
 
-## Run each task separately
+## Windows executable
 
-    .\.venv\Scripts\python.exe run_task2.py outputs/docker-cis-v0-kdes.yaml outputs/docker-cis-v1-kdes.yaml
-    .\.venv\Scripts\python.exe run_task3.py --dockerfiles dockerfiles.zip --hadolint .\hadolint.exe
+GitHub Actions builds the project with **PyInstaller**. From the repository's [Actions page](https://github.com/riyavash08/ssp-project/actions), open a successful **Build Windows executable** run and download **CISDockerComparison-Windows**. Extract it with `CISDockerComparison.exe` and `_internal/` together in `dist/CISDockerComparison/`.
 
-Task 3 also supports --yaml-a and --yaml-b to regenerate Task 2 reports. It scans large archives in batches and checkpoints results for safe resumption.
+Run one example comparison from the project root:
 
-## Run the integrated program
+```powershell
+.\dist\CISDockerComparison\CISDockerComparison.exe inputs/docker-cis-v0.pdf inputs/docker-cis-v1.pdf --dockerfiles dockerfiles.zip --hadolint .\hadolint.exe --max-files 10 --reuse-yaml outputs/docker-cis-v0-kdes.yaml outputs/docker-cis-v1-kdes.yaml
+```
 
-Actual Gemma extraction followed by comparison and a 10-Dockerfile scan:
+Test the packaged executable against **all five combinations**:
 
-    .\.venv\Scripts\python.exe run_project.py inputs/docker-cis-v0.pdf inputs/docker-cis-v2.pdf --dockerfiles dockerfiles.zip --hadolint .\hadolint.exe --max-files 10
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\verify_executable.ps1
+```
 
-To reuse genuine previously generated YAMLs rather than rerun the model:
+The executable was tested with the saved YAMLs. Fresh Gemma inference inside the packaged EXE has not been separately verified. The executable requires the supplied PDFs, Dockerfiles, and Hadolint tool; those are not bundled into it.
 
-    .\.venv\Scripts\python.exe run_project.py inputs/docker-cis-v0.pdf inputs/docker-cis-v2.pdf --dockerfiles dockerfiles.zip --hadolint .\hadolint.exe --max-files 10 --reuse-yaml outputs/docker-cis-v0-kdes.yaml outputs/docker-cis-v2-kdes.yaml
+## GitHub Actions and `git pull`
 
-Remove --max-files 10 to scan the entire Dockerfile archive. Comparison outputs go into separate folders under outputs/runs/ so runs do not overwrite each other.
+`.github/workflows/tests.yml` runs all tests automatically on **pushes and pull requests**. `build-windows.yml` builds and tests the executable. Both can be started manually from GitHub Actions.
 
-## Verify the five required combinations
+**Why a Git hook?** The assignment mentions triggering tests after `git pull`, but GitHub Actions cannot detect a command run on someone's computer. As an additional workaround, `.githooks/post-merge` starts the existing tests workflow after a local pull that performs a merge.
 
-All five benchmark combinations were verified successfully with the real YAMLs and ten Dockerfiles per comparison:
+**Enable the hook once per clone:** Install [GitHub CLI](https://cli.github.com/), authenticate with an account that can run the repository's workflow, and run:
 
-    .\.venv\Scripts\python.exe run_all_pairs.py --dockerfiles dockerfiles.zip --hadolint .\hadolint.exe
+```powershell
+gh auth login
+git config core.hooksPath .githooks
+```
 
-This command tests v0/v1, v0/v2, v1/v2, v1/v1, and v2/v2 using existing generated YAMLs and 10 real Dockerfiles per combination. All five combinations passed in the recorded local verification, with 0 Hadolint execution failures. The default is a fast **sample**; use --full for a full Hadolint scan for each pair. This helper reuses YAMLs and does not itself rerun the LLM.
+Git does not automatically enable shared hooks. This hook does not cover every pull, such as `git pull --rebase` or pulls without a merge. The standard push and pull-request workflows work without it.
 
-## Build the PyInstaller executable
+## Verified results
 
-    .\build_windows.ps1
-    .\dist\CISDockerComparison\CISDockerComparison.exe --help
-    .\dist\CISDockerComparison\CISDockerComparison.exe inputs/docker-cis-v0.pdf inputs/docker-cis-v1.pdf --dockerfiles dockerfiles.zip --hadolint .\hadolint.exe --max-files 10 --reuse-yaml outputs/docker-cis-v0-kdes.yaml outputs/docker-cis-v1-kdes.yaml
-    .\verify_executable.ps1
+- **Gemma:** Three YAML files and prompt logs generated. The v2 YAML contains all **118** recommendation IDs detected in the v2 PDF.
+- **Comparisons:** All five pairs were successfully tested; matching-version pairs produced zero differences.
+- **Hadolint:** Full scan processed **397,567** Dockerfiles, with **397,565 successful** scans and **2 internal Hadolint errors**. `outputs/hadolint_results.csv` has **1,207,383 rows** and headers `FilePath,DefaultSeverity,RULEID,COUNT`.
+- **Tests:** All **30 tests** passed. The packaged executable successfully ran all five sample comparisons with saved YAMLs.
 
-Keep the **entire** dist/CISDockerComparison/ directory. The same executable accepts all five required PDF pairs. Without --reuse-yaml, the executable invokes Gemma and may require a model download and license access. PDFs, Dockerfiles, and the separate Hadolint executable are supplied by the user; they are not bundled in the executable.
+The full Hadolint scan is separate from the smaller five-pair comparison tests. When no relevant Hadolint rules are mapped, the executor uses Hadolint's default rules.
 
-GitHub Actions runs tests and builds the Windows executable on push and pull requests. The Windows workflow smoke-tests the executable, downloads Hadolint, runs the packaged executable against all five supported PDF pairings with a sample Dockerfile and the already extracted YAMLs, then uploads the executable artifact when the checks pass. `verify_executable.ps1` performs the same checks locally, using up to 10 Dockerfiles from Downloads/dockerfiles.zip when present (or a generated sample Dockerfile otherwise). The script automatically downloads Hadolint 2.15.1 if it is not already in the project root. GitHub Actions does not receive local `git status` events.
+## Submission
 
-## Existing full Task 3 scan
+Submit the **public GitHub repository** through the [course submission form](https://forms.office.com/r/fMQeqiUbK3). The source, results, workflows, test logs, and Windows executable artifact are available through the repository and its Actions runs.
 
-Hadolint 2.15.1 processed 397,567 Dockerfiles, of which 397,565 scanned successfully; 2 produced internal Hadolint errors. outputs/hadolint_results.csv contains 1,207,383 result rows. The exact headers are FilePath,DefaultSeverity,RULEID,COUNT. If no Hadolint rules map to the comparison differences, the scanner uses all default rules as required.
+**Deadline:** December 1, 2026, 11:59 PM CST.
 
-## Before submission
-
-- Replace the two missing nine-digit Banner IDs above.
-- Gemma v2 extraction and all five sample pairings have been completed and verified using the source program. The Windows build now executes all five pairings as part of its automated check; confirm its successful GitHub Actions run and artifact before submitting.
-- **Check rights before making the repository public.** Benchmark PDFs are tracked in the existing repository and its history. Deleting PDF files in a later commit does not erase them from Git history. Obtain redistribution permission or publish a clean-history repository excluding the PDFs, and supply the PDFs as local input as permitted by the instructor.
-- Provide the passing Actions logs, executable artifact, and public submission URL as required.
-
-**Deadline:** December 1, 2026, 11:59 PM CST. [Submission form](https://forms.office.com/r/fMQeqiUbK3).
+Before making the repository public, confirm that the CIS benchmark PDFs already tracked in its Git history may be redistributed under their applicable terms.
