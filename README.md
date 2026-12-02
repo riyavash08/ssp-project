@@ -96,11 +96,3 @@ Git does not automatically enable shared hooks. This hook does not cover every p
 - **Tests:** All **30 tests** passed. The packaged executable successfully ran all five sample comparisons with saved YAMLs.
 
 The full Hadolint scan is separate from the smaller five-pair comparison tests. When no relevant Hadolint rules are mapped, the executor uses Hadolint's default rules.
-
-## Submission
-
-Submit the **public GitHub repository** through the [course submission form](https://forms.office.com/r/fMQeqiUbK3). The source, results, workflows, test logs, and Windows executable artifact are available through the repository and its Actions runs.
-
-**Deadline:** December 1, 2026, 11:59 PM CST.
-
-Before making the repository public, confirm that the CIS benchmark PDFs already tracked in its Git history may be redistributed under their applicable terms.
