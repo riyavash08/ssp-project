@@ -1,0 +1,2 @@
+#!/bin/sh
+gh workflow run tests.yml --repo riyavash08/ssp-project --ref main
